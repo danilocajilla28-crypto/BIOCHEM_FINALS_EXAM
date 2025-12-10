@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Biochemistry Reviewer: Proteins & Nucleic Acids</title>
+    <style>
+        :root {
+            /* Changed color scheme to Blue/Cyan for a "Chemistry/Medical" feel */
+            --primary-color: #00bcd4;
+            --dark-color: #0097a7;
+            --light-bg: #e0f7fa;
+            --white: #ffffff;
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --text-dark: #2c3e50;
+            --text-light: #7f8c8d;
+            --wrong-red: #e74c3c;
+            --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-dark);
+            padding: 20px;
+        }
+
+        /* Glassmorphism Container */
+        .app-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 800px;
+            height: 85vh; 
+            overflow-y: auto; 
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            -webkit-overflow-scrolling: touch; 
+        }
+
+        .app-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .app-container::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.05);
+        }
+        .app-container::-webkit-scrollbar-thumb {
+            background: rgba(0,0,0,0.1);
+            border-radius: 4px;
+        }
+        .app-container::-webkit-scrollbar-thumb:hover {
+            background: rgba(0,0,0,0.2);
+        }
+
+        /* Header */
+        header {
+            padding: 20px 30px;
+            background: rgba(255, 255, 255, 0.85);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            backdrop-filter: blur(5px);
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: var(--dark-color);
+            font-weight: 700;
+        }
+
+        .live-stats {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-light);
+            display: none; 
+        }
+
+        .live-stats span {
+            color: var(--dark-color);
+            font-weight: 800;
+        }
+
+        /* Views */
+        .view {
+            padding: 30px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            display: none; 
+            padding-bottom: 50px; 
+        }
+
+        .view.active {
+            display: flex;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Menu View */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); 
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .topic-btn {
+            background: var(--white);
+            border: none;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .topic-btn:active {
+            transform: scale(0.98);
+        }
+
+        .topic-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 188, 212, 0.2);
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .topic-btn h3 {
+            font-size: 1.15rem;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+        }
+
+        .topic-btn p {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            line-height: 1.4;
+        }
+
+        /* Quiz View */
+        .quit-btn {
+            background: transparent;
+            border: 1px solid var(--text-light);
+            color: var(--text-light);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.2s;
+            align-self: flex-start;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .quit-btn:hover {
+            background: var(--wrong-red);
+            color: white;
+            border-color: var(--wrong-red);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #eee;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-btn {
+            padding: 20px;
+            border: 2px solid transparent;
+            background: var(--white);
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            color: var(--text-dark);
+            text-align: left;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            line-height: 1.4;
+        }
+
+        .option-btn:active {
+            transform: scale(0.99);
+        }
+
+        .option-btn:hover:not(.disabled) {
+            background: var(--light-bg);
+            border-color: var(--primary-color);
+        }
+
+        .option-btn.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .option-btn.wrong {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .option-btn.disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+
+        .feedback-area {
+            margin-top: 30px;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+            text-align: center;
+            padding-bottom: 20px;
+        }
+
+        .feedback-text {
+            font-weight: 700;
+            font-size: 1.2rem;
+            min-height: 1.5em;
+        }
+
+        .next-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 188, 212, 0.4);
+            transition: transform 0.2s;
+            display: none; 
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .next-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Results View */
+        .results-content {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .score-circle {
+            width: 160px;
+            height: 160px;
+            background: var(--white);
+            border-radius: 50%;
+            margin: 0 auto 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 6px solid var(--primary-color);
+        }
+
+        .score-number {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--dark-color);
+        }
+
+        .score-label {
+            font-size: 1rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .home-btn {
+            background: var(--text-dark);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+            max-width: 300px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .home-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* --- MOBILE OPTIMIZATIONS --- */
+        @media (max-width: 768px) {
+            body {
+                padding: 0;
+                align-items: flex-start;
+            }
+
+            .app-container {
+                height: 100vh;
+                max-width: 100%;
+                border-radius: 0;
+                border: none;
+                background: rgba(255, 255, 255, 0.98);
+            }
+
+            header {
+                padding: 15px 20px;
+            }
+
+            .view {
+                padding: 20px;
+            }
+
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 { font-size: 1.3rem; }
+            
+            .question-text { 
+                font-size: 1.2rem; 
+            }
+            
+            .option-btn {
+                padding: 18px;
+                font-size: 1rem;
+            }
+            
+            .next-btn, .home-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <div id="header-title">Biochem Quiz</div>
+        <div class="live-stats" id="live-stats">
+            Score: <span id="current-score">0</span> / <span id="total-qs">50</span>
+        </div>
+    </header>
+
+    <div class="view active" id="menu-view">
+        <h2 style="margin-bottom: 10px;">Select a Topic</h2>
+        <p style="color: var(--text-light); margin-bottom: 20px;">Review material on Proteins and Nucleic Acids.</p>
+        <div class="menu-grid" id="menu-grid">
+            </div>
+    </div>
+
+    <div class="view" id="quiz-view">
+        <button class="quit-btn" onclick="goHome()">← Exit to Menu</button>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="question-text" id="question-text">
+            Loading question...
+        </div>
+        <div class="options-list" id="options-list">
+            </div>
+        <div class="feedback-area">
+            <div class="feedback-text" id="feedback-text"></div>
+            <button class="next-btn" id="next-btn">Next Question ➔</button>
+        </div>
+    </div>
+
+    <div class="view" id="results-view">
+        <div class="results-content">
+            <h2 style="color: var(--dark-color); margin-bottom: 20px;">Session Complete!</h2>
+            <div class="score-circle">
+                <div class="score-number" id="final-score">0</div>
+                <div class="score-label">Points</div>
+            </div>
+            <p id="result-message" style="margin-bottom: 30px; font-size: 1.1rem; color: var(--text-light);"></p>
+            <button class="home-btn" onclick="goHome()">Back to Menu</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- DATA ---
+    const quizTopics = [
+        {
+            id: 'proteins',
+            title: 'Topic 1: Proteins',
+            desc: 'Amino acids, Peptides, Structure, Enzymes & Denaturation.',
+            questions: [
+                { q: "What is the approximate average nitrogen content of proteins by mass?", o: ["50%", "15.4%", "25%", "5.4%"], a: 1 },
+                { q: "Which functional groups are always present in an amino acid?", o: ["Amino and hydroxyl", "Carboxyl and phosphate", "Amino and carboxyl", "Amide and hydroxyl"], a: 2 },
+                { q: "How many standard amino acids are normally found in proteins?", o: ["10", "20", "40", "700"], a: 1 },
+                { q: "Which of the following is a nonpolar amino acid?", o: ["Serine", "Aspartic acid", "Leucine", "Lysine"], a: 2 },
+                { q: "Which amino acid is classified as polar acidic?", o: ["Histidine", "Glutamic acid", "Asparagine", "Valine"], a: 1 },
+                { q: "Which amino acid side chain bears a positive charge at physiological pH?", o: ["Aspartic acid", "Serine", "Lysine", "Phenylalanine"], a: 2 },
+                { q: "Which of the following is NOT an essential amino acid for adults?", o: ["Valine", "Tryptophan", "Alanine", "Phenylalanine"], a: 2 },
+                { q: "Which food source is considered a complete dietary protein?", o: ["Corn", "Soy", "Wheat", "Beans"], a: 1 },
+                { q: "What is the stereochemical configuration of amino acids found in nature and proteins?", o: ["D-isomer", "L-isomer", "Both D and L equally", "Neither"], a: 1 },
+                { q: "A zwitterion has a net charge of:", o: ["+1", "-1", "0", "+2"], a: 2 },
+                { q: "In a highly acidic solution (low pH), an amino acid exists primarily as a:", o: ["Zwitterion", "Negative ion", "Positive ion", "Neutral molecule"], a: 2 },
+                { q: "The pH at which an amino acid exists primarily as a zwitterion with no net charge is called the:", o: ["Melting point", "Neutralization point", "Isoelectric point", "Boiling point"], a: 2 },
+                { q: "Which bond links amino acids together in a peptide chain?", o: ["Hydrogen bond", "Glycosidic bond", "Peptide bond", "Ester bond"], a: 2 },
+                { q: "A peptide bond is chemically classified as which type of functional group?", o: ["Ester", "Amide", "Ether", "Amine"], a: 1 },
+                { q: "When writing a peptide sequence, the N-terminal amino acid is placed on the:", o: ["Left", "Right", "Bottom", "Center"], a: 0 },
+                { q: "What is the name of the tripeptide with the sequence Ala-Gly-Ser?", o: ["Alanyglycylserine", "Alanylglycylserine", "Alanineglycineserine", "Alanylglycylseryl"], a: 1 },
+                { q: "How many constitutional isomers are possible for a tripeptide containing three different amino acids?", o: ["3", "6", "9", "1"], a: 1 },
+                { q: "Oxytocin and Vasopressin are both:", o: ["Pentapeptides", "Hexapeptides", "Nonapeptides", "Decapeptides"], a: 2 },
+                { q: "Which peptide functions as a natural painkiller in the brain?", o: ["Glutathione", "Oxytocin", "Enkephalin", "Vasopressin"], a: 2 },
+                { q: "Glutathione is a tripeptide involved in:", o: ["Muscle contraction", "Milk production", "Antioxidant activity", "Pain reduction"], a: 2 },
+                { q: "A protein is defined as a peptide containing at least how many amino acid residues?", o: ["10", "20", "40", "100"], a: 2 },
+                { q: "A protein containing more than one peptide chain is called:", o: ["Monomeric", "Simple", "Multimeric", "Conjugated"], a: 2 },
+                { q: "The non-amino acid portion of a conjugated protein is called a:", o: ["Side chain", "Zwitterion", "Prosthetic group", "Subunit"], a: 2 },
+                { q: "Which of the following is an example of a metalloprotein?", o: ["Hemoglobin", "Casein", "Ferritin", "Immunoglobulin"], a: 2 },
+                { q: "The primary structure of a protein refers to:", o: ["Spatial arrangement of backbone", "Sequence of amino acids", "3D folding of chain", "Interaction between subunits"], a: 1 },
+                { q: "Which disease is caused by a single amino acid substitution in hemoglobin?", o: ["Diabetes", "Sickle cell anemia", "Scurvy", "Trichinosis"], a: 1 },
+                { q: "What type of interaction stabilizes the secondary structure of proteins?", o: ["Disulfide bonds", "Salt bridges", "Hydrogen bonds (backbone)", "Hydrophobic interactions"], a: 2 },
+                { q: "In an alpha helix, the R groups of the amino acids:", o: ["Point inward", "Point outward", "Hydrogen bond with each other", "Are not present"], a: 1 },
+                { q: "Which structure involves two protein chain segments held together by hydrogen bonds?", o: ["Alpha helix", "Beta pleated sheet", "Unstructured segment", "Triple helix"], a: 1 },
+                { q: "Which interaction is the strongest force stabilizing tertiary structure?", o: ["Hydrogen bonds", "Hydrophobic interactions", "Electrostatic interactions", "Disulfide bonds"], a: 3 },
+                { q: "Electrostatic interactions (salt bridges) occur between:", o: ["Two nonpolar side chains", "Two polar neutral side chains", "An acidic and basic side chain", "Two cysteine residues"], a: 2 },
+                { q: "Hydrophobic interactions usually occur between:", o: ["Polar side chains on surface", "Nonpolar side chains in interior", "Acidic and basic side chains", "Cysteine residues"], a: 1 },
+                { q: "Quaternary structure is found only in:", o: ["Simple proteins", "Fibrous proteins", "Monomeric proteins", "Multimeric proteins"], a: 3 },
+                { q: "Hemoglobin is an example of a protein with:", o: ["Only secondary structure", "A single peptide chain", "Quaternary structure", "No prosthetic group"], a: 2 },
+                { q: "Fibrous proteins are generally:", o: ["Water-soluble and spherical", "Water-insoluble and elongated", "Metabolic enzymes", "Transport proteins"], a: 1 },
+                { q: "Alpha-Keratin is the major protein found in:", o: ["Blood vessels", "Muscles", "Hair and nails", "Tendons"], a: 2 },
+                { q: "Collagen is characterized by which structural feature?", o: ["Double helix", "Triple helix", "Single alpha helix", "Beta pleated sheet"], a: 1 },
+                { q: "Which amino acid is particularly abundant in collagen (up to 20%)?", o: ["Glycine", "Proline", "Cysteine", "Tryptophan"], a: 1 },
+                { q: "Myoglobin functions primarily as:", o: ["Oxygen transport in blood", "Oxygen storage in muscles", "Structural protein in skin", "A hormone"], a: 1 },
+                { q: "Protein denaturation involves the disruption of:", o: ["Primary structure only", "Secondary, tertiary, quaternary", "Peptide bonds", "Amino acid sequence"], a: 1 },
+                { q: "The precipitation of denatured protein is called:", o: ["Hydrolysis", "Splicing", "Coagulation", "Translation"], a: 2 },
+                { q: "Which agent denatures protein by disrupting hydrogen bonds via violent vibration?", o: ["Heavy metals", "Heat", "Reducing agents", "Detergents"], a: 1 },
+                { q: "Alcohol (70% solution) works as a disinfectant by:", o: ["Hydrolyzing peptide bonds", "Denaturing bacterial proteins", "Oxidizing cell walls", "Reducing disulfide bonds"], a: 1 },
+                { q: "Reducing agents denature proteins by disrupting:", o: ["Hydrogen bonds", "Salt bridges", "Disulfide linkages", "Hydrophobic interactions"], a: 2 },
+                { q: "Which of the following is a function of 'unstructured' segments in proteins?", o: ["They provide rigidity", "They confer flexibility and multitask", "They form the active site", "They store oxygen"], a: 1 },
+                { q: "Which protein carries iron in the blood?", o: ["Ferritin", "Transferrin", "Myoglobin", "Keratin"], a: 1 },
+                { q: "A protein found in tendons and bone is:", o: ["Elastin", "Keratin", "Collagen", "Fibrin"], a: 2 },
+                { q: "What forms the 'backbone' of a peptide?", o: ["R groups", "Peptide bonds and alpha-carbons", "Disulfide bonds", "Hydrogen bonds"], a: 1 },
+                { q: "How many peptide bonds are in a pentapeptide?", o: ["3", "4", "5", "6"], a: 1 },
+                { q: "An incomplete protein usually lacks which of the following?", o: ["Alanine", "Glutamine", "Tryptophan, lysine, or methionine", "Serine or proline"], a: 2 }
+            ]
+        },
+        {
+            id: 'nucleic',
+            title: 'Topic 2: Nucleic Acids',
+            desc: 'DNA, RNA, Replication, Transcription & Translation.',
+            questions: [
+                { q: "Which sugar is found in RNA?", o: ["Glucose", "2'-Deoxyribose", "Ribose", "Fructose"], a: 2 },
+                { q: "Which nitrogenous base is found in DNA but not in RNA?", o: ["Adenine", "Guanine", "Uracil", "Thymine"], a: 3 },
+                { q: "Which component is attached to the 5' carbon of the pentose sugar in a nucleotide?", o: ["Base", "Phosphate group", "Hydroxyl group", "Another sugar"], a: 1 },
+                { q: "The bond connecting the sugar and the base in a nucleotide is called:", o: ["Phosphate-ester linkage", "Beta-N-glycosidic linkage", "Peptide bond", "Hydrogen bond"], a: 1 },
+                { q: "Which bases are classified as purines?", o: ["Cytosine and Thymine", "Adenine and Guanine", "Uracil and Cytosine", "Adenine and Thymine"], a: 1 },
+                { q: "The backbone of a nucleic acid consists of alternating:", o: ["Sugars and bases", "Phosphates and bases", "Sugars and phosphates", "Purines and pyrimidines"], a: 2 },
+                { q: "Nucleotides in a nucleic acid chain are linked by:", o: ["Hydrogen bonds", "3',5'-phosphodiester linkages", "Disulfide bonds", "Peptide bonds"], a: 1 },
+                { q: "A nucleic acid sequence is read in which direction?", o: ["3' to 5'", "5' to 3'", "N-terminal to C-terminal", "C-terminal to N-terminal"], a: 1 },
+                { q: "According to Chargaff's rules for DNA, the amount of Adenine (A) always equals the amount of:", o: ["Cytosine", "Guanine", "Thymine", "Uracil"], a: 2 },
+                { q: "How many hydrogen bonds form between Guanine and Cytosine?", o: ["1", "2", "3", "4"], a: 2 },
+                { q: "The two strands of the DNA double helix are:", o: ["Parallel and identical", "Antiparallel and complementary", "Identical and unrelated", "Antiparallel and identical"], a: 1 },
+                { q: "Which interaction contributes significantly to DNA stability by stacking bases like coins?", o: ["Disulfide bonds", "Electrostatic interactions", "Base-stacking (hydrophobic)", "Ionic bonding"], a: 2 },
+                { q: "What is the function of DNA helicase during replication?", o: ["Links nucleotides", "Unwinds the double helix", "Joins Okazaki fragments", "Synthesizes primers"], a: 1 },
+                { q: "DNA polymerase catalyzes the formation of the new strand in which direction?", o: ["3' to 5'", "5' to 3'", "Both simultaneously", "Randomly"], a: 1 },
+                { q: "Short DNA segments formed on the lagging strand during replication are called:", o: ["Introns", "Exons", "Okazaki fragments", "Codons"], a: 2 },
+                { q: "Which enzyme joins the Okazaki fragments together?", o: ["DNA helicase", "DNA polymerase", "DNA ligase", "RNA polymerase"], a: 2 },
+                { q: "DNA replication is described as:", o: ["Conservative", "Bidirectional and semiconservative", "Unidirectional", "Dispersive"], a: 1 },
+                { q: "A chromosome is a complex of DNA and proteins called:", o: ["Ribosomes", "Histones", "Enzymes", "Hormones"], a: 1 },
+                { q: "Which type of RNA carries genetic instructions for protein synthesis?", o: ["tRNA", "rRNA", "mRNA", "snRNA"], a: 2 },
+                { q: "Which RNA delivers amino acids to the site of protein synthesis?", o: ["mRNA", "hnRNA", "tRNA", "rRNA"], a: 2 },
+                { q: "The direct product of DNA transcription is:", o: ["mRNA", "hnRNA", "rRNA", "tRNA"], a: 1 },
+                { q: "Which enzyme governs the process of transcription?", o: ["DNA polymerase", "DNA ligase", "RNA polymerase", "DNA helicase"], a: 2 },
+                { q: "In transcription, Uracil pairs with which DNA base?", o: ["Thymine", "Guanine", "Cytosine", "Adenine"], a: 3 },
+                { q: "The gene segments that contain genetic information and are expressed are called:", o: ["Introns", "Exons", "Codons", "Anticodons"], a: 1 },
+                { q: "The process of removing introns and joining exons is called:", o: ["Replication", "Translation", "Splicing", "Mutation"], a: 2 },
+                { q: "Splicing is facilitated by complexes known as:", o: ["Ribosomes", "Chromosomes", "Spliceosomes", "Nucleosomes"], a: 2 },
+                { q: "Alternative splicing allows:", o: ["One gene to produce multiple proteins", "DNA to replicate faster", "Proteins to fold incorrectly", "RNA to turn into DNA"], a: 0 },
+                { q: "A codon consists of how many nucleotides?", o: ["1", "2", "3", "4"], a: 2 },
+                { q: "The genetic code is 'degenerate', which means:", o: ["It varies between species", "Multiple codons can specify the same amino acid", "Ideally one codon equals one amino acid", "It degrades over time"], a: 1 },
+                { q: "Which codon functions as the 'start' signal for protein synthesis?", o: ["UAA", "UAG", "AUG", "UGA"], a: 2 },
+                { q: "The start codon AUG codes for which amino acid?", o: ["Alanine", "Methionine", "Glycine", "Serine"], a: 1 },
+                { q: "The 'cloverleaf' shape is characteristic of which RNA molecule?", o: ["mRNA", "rRNA", "tRNA", "hnRNA"], a: 2 },
+                { q: "The anticodon is located on the:", o: ["mRNA", "tRNA", "rRNA", "DNA"], a: 1 },
+                { q: "The site of protein synthesis (translation) in the cell is the:", o: ["Nucleus", "Ribosome", "Mitochondria", "Golgi apparatus"], a: 1 },
+                { q: "A ribosome consists of:", o: ["DNA and proteins", "rRNA and proteins", "mRNA and tRNA", "Lipids and proteins"], a: 1 },
+                { q: "The active site of a ribosome is located in the:", o: ["Small subunit", "Large subunit", "mRNA", "tRNA"], a: 1 },
+                { q: "Activation of tRNA requires which energy molecule?", o: ["GTP", "ADP", "ATP", "AMP"], a: 2 },
+                { q: "During initiation of translation, the first tRNA binds to the:", o: ["A site", "P site", "E site", "Z site"], a: 1 },
+                { q: "Which enzyme catalyzes the formation of the peptide bond during translation?", o: ["DNA ligase", "RNA polymerase", "Peptidyl transferase", "Aminoacyl-tRNA synthetase"], a: 2 },
+                { q: "The movement of the ribosome down the mRNA molecule is called:", o: ["Transcription", "Translocation", "Transformation", "Termination"], a: 1 },
+                { q: "Translation is terminated when:", o: ["The ribosome runs out of ATP", "A stop codon is reached", "The cell runs out of amino acids", "The mRNA degrades"], a: 1 },
+                { q: "Which of the following is NOT a difference between DNA and RNA?", o: ["Sugar unit (Deoxyribose vs Ribose)", "Base composition (T vs U)", "Strand number (Double vs Single)", "Presence of phosphate group"], a: 3 },
+                { q: "Approximately how many genes are estimated to be in the human genome?", o: ["100,000", "20,000 - 25,000", "1,000,000", "5,000"], a: 1 },
+                { q: "A nucleotide sequence 5' A-C-G 3' corresponds to which DNA complement?", o: ["3' T-G-C 5'", "3' U-G-C 5'", "5' T-G-C 3'", "3' G-C-A 5'"], a: 0 },
+                { q: "Which RNA has the smallest size (75-90 nucleotides)?", o: ["mRNA", "rRNA", "hnRNA", "tRNA"], a: 3 },
+                { q: "Post-translational processing can involve:", o: ["Removal of introns", "Removal of Methionine and folding", "Replication of DNA", "Synthesis of mRNA"], a: 1 },
+                { q: "Synonymous codons (codons for the same amino acid) usually differ in:", o: ["The first base", "The second base", "The third base", "All three bases"], a: 2 },
+                { q: "What charge does the DNA backbone carry?", o: ["Positive", "Negative", "Neutral", "Variable"], a: 1 },
+                { q: "Which metal ion is essential for the structure of the heme group in Hemoglobin?", o: ["Zinc", "Copper", "Iron", "Magnesium"], a: 2 },
+                { q: "The term 'genome' refers to:", o: ["All the proteins in a cell", "All the RNA in a cell", "All the genetic material (DNA)", "The cell nucleus"], a: 2 }
+            ]
+        }
+    ];
+
+    // --- STATE VARIABLES ---
+    let currentTopicIndex = -1;
+    let currentQuestionIndex = 0;
+    let currentScore = 0;
+    let hasAnswered = false;
+
+    // --- DOM ELEMENTS ---
+    const menuView = document.getElementById('menu-view');
+    const quizView = document.getElementById('quiz-view');
+    const resultsView = document.getElementById('results-view');
+    const menuGrid = document.getElementById('menu-grid');
+    const headerTitle = document.getElementById('header-title');
+    const liveStats = document.getElementById('live-stats');
+    
+    // Quiz Elements
+    const questionText = document.getElementById('question-text');
+    const optionsList = document.getElementById('options-list');
+    const feedbackText = document.getElementById('feedback-text');
+    const nextBtn = document.getElementById('next-btn');
+    const progressFill = document.getElementById('progress-fill');
+    const currentScoreEl = document.getElementById('current-score');
+    const totalQsEl = document.getElementById('total-qs');
+
+    // --- INITIALIZATION ---
+    function initMenu() {
+        menuGrid.innerHTML = '';
+        quizTopics.forEach((topic, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'topic-btn';
+            btn.innerHTML = `<h3>${topic.title}</h3><p>${topic.desc}</p>`;
+            btn.onclick = () => startQuiz(index);
+            menuGrid.appendChild(btn);
+        });
+    }
+
+    // --- NAVIGATION FUNCTIONS ---
+    function switchView(viewId) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById(viewId).classList.add('active');
+        document.querySelector('.app-container').scrollTop = 0;
+    }
+
+    function startQuiz(index) {
+        currentTopicIndex = index;
+        currentQuestionIndex = 0;
+        currentScore = 0;
+        hasAnswered = false;
+        
+        headerTitle.innerText = quizTopics[index].title;
+        liveStats.style.display = 'block';
+        totalQsEl.innerText = quizTopics[index].questions.length;
+        currentScoreEl.innerText = 0;
+
+        switchView('quiz-view');
+        loadQuestion();
+    }
+
+    function goHome() {
+        headerTitle.innerText = "Biochem Quiz";
+        liveStats.style.display = 'none';
+        switchView('menu-view');
+    }
+
+    // --- QUIZ LOGIC ---
+    function loadQuestion() {
+        hasAnswered = false;
+        const topic = quizTopics[currentTopicIndex];
+        const qData = topic.questions[currentQuestionIndex];
+
+        feedbackText.innerText = '';
+        nextBtn.style.display = 'none';
+        questionText.innerText = `${currentQuestionIndex + 1}. ${qData.q}`;
+        optionsList.innerHTML = '';
+        
+        const progress = ((currentQuestionIndex) / topic.questions.length) * 100;
+        progressFill.style.width = `${progress}%`;
+
+        qData.o.forEach((option, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = option;
+            btn.onclick = () => handleAnswer(i, btn);
+            optionsList.appendChild(btn);
+        });
+    }
+
+    function handleAnswer(selectedIndex, btnElement) {
+        if (hasAnswered) return;
+        hasAnswered = true;
+
+        const topic = quizTopics[currentTopicIndex];
+        const qData = topic.questions[currentQuestionIndex];
+        const options = document.querySelectorAll('.option-btn');
+
+        if (selectedIndex === qData.a) {
+            btnElement.classList.add('correct');
+            feedbackText.innerHTML = '<span style="color:var(--primary-color)">Correct!</span>';
+            currentScore++;
+            currentScoreEl.innerText = currentScore;
+        } else {
+            btnElement.classList.add('wrong');
+            options[qData.a].classList.add('correct');
+            feedbackText.innerHTML = '<span style="color:var(--wrong-red)">Incorrect!</span>';
+        }
+
+        options.forEach(opt => opt.classList.add('disabled'));
+        nextBtn.style.display = 'block';
+        
+        setTimeout(() => {
+            const container = document.querySelector('.app-container');
+            container.scrollTo({
+                top: container.scrollHeight,
+                behavior: 'smooth'
+            });
+        }, 100);
+    }
+
+    function nextQuestion() {
+        const topic = quizTopics[currentTopicIndex];
+        
+        if (currentQuestionIndex < topic.questions.length - 1) {
+            currentQuestionIndex++;
+            loadQuestion();
+            document.querySelector('.app-container').scrollTop = 0;
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        const topic = quizTopics[currentTopicIndex];
+        document.getElementById('final-score').innerText = currentScore;
+        
+        const percentage = (currentScore / topic.questions.length) * 100;
+        let msg = "";
+        if (percentage >= 90) msg = "Outstanding! You are a Biochemistry Master.";
+        else if (percentage >= 70) msg = "Great job! You know your stuff.";
+        else if (percentage >= 50) msg = "Good effort. Keep reviewing!";
+        else msg = "Time to hit the books again.";
+        
+        document.getElementById('result-message').innerText = msg;
+        switchView('results-view');
+    }
+
+    nextBtn.onclick = nextQuestion;
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            if (quizView.classList.contains('active') && hasAnswered) {
+                nextQuestion();
+            }
+        }
+    });
+
+    initMenu();
+    switchView('menu-view');
+
+</script>
+
+</body>
+</html>
